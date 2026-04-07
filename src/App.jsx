@@ -1,4 +1,50 @@
 import { useState, useEffect, useRef } from "react";
+import { Routes, Route, useNavigate } from "react-router-dom";
+
+function NavDropdown({ currentPage }) {
+  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+  const ref = useRef(null);
+
+  useEffect(() => {
+    function handleClick(e) {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, []);
+
+  function go(path) {
+    setOpen(false);
+    navigate(path);
+  }
+
+  return (
+    <div ref={ref} style={{ position: "relative" }}>
+      <button
+        onClick={() => setOpen(o => !o)}
+        style={{ background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex", alignItems: "center", gap: 5, fontFamily: "'DM Mono', monospace", fontSize: 14, color: COLORS.text, letterSpacing: "0.04em" }}
+      >
+        prerogativeai.com
+        <span style={{ color: COLORS.muted, fontSize: 10 }}>▾</span>
+      </button>
+      {open && (
+        <div style={{ position: "absolute", top: "calc(100% + 10px)", left: 0, background: COLORS.darkSurface, border: `0.5px solid ${COLORS.darkBorder}`, borderRadius: 8, boxShadow: "0 8px 24px rgba(0,0,0,0.4)", zIndex: 100, minWidth: 140, overflow: "hidden" }}>
+          {[{ label: "Home", path: "/" }, { label: "Models", path: "/models" }].map(({ label, path }) => (
+            <button
+              key={path}
+              onClick={() => go(path)}
+              style={{ display: "block", width: "100%", textAlign: "left", background: currentPage === path ? "rgba(82,183,136,0.08)" : "none", border: "none", color: currentPage === path ? COLORS.wintergreenLight : COLORS.mutedLight, fontFamily: "'DM Mono', monospace", fontSize: 13, padding: "10px 16px", cursor: "pointer", letterSpacing: "0.04em" }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+import HomePage from "./pages/HomePage.jsx";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, RadarChart, PolarGrid, PolarAngleAxis, Radar, ScatterChart, Scatter, ZAxis } from "recharts";
 
 const COLORS = {
@@ -176,7 +222,8 @@ function FairnessTable({ filter }) {
   );
 }
 
-function AURAView({ onBack }) {
+function AURAView() {
+  const navigate = useNavigate();
   const [fairFilter, setFairFilter] = useState("all");
   const [activeSection, setActiveSection] = useState("overview");
 
@@ -187,7 +234,9 @@ function AURAView({ onBack }) {
       {/* Header */}
       <div style={{ borderBottom: `0.5px solid ${COLORS.darkBorder}`, padding: "0 32px", display: "flex", alignItems: "center", justifyContent: "space-between", height: 56, position: "sticky", top: 0, background: COLORS.dark, zIndex: 10 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <button onClick={onBack} style={{ background: "none", border: "none", color: COLORS.muted, cursor: "pointer", fontSize: 12, fontFamily: "'DM Mono', monospace", display: "flex", alignItems: "center", gap: 6, padding: 0 }}>
+          <NavDropdown currentPage="/models/aura" />
+          <div style={{ width: 1, height: 16, background: COLORS.darkBorder }} />
+          <button onClick={() => navigate("/models")} style={{ background: "none", border: "none", color: COLORS.muted, cursor: "pointer", fontSize: 12, fontFamily: "'DM Mono', monospace", display: "flex", alignItems: "center", gap: 6, padding: 0 }}>
             ← Models
           </button>
           <div style={{ width: 1, height: 16, background: COLORS.darkBorder }} />
@@ -453,7 +502,8 @@ function AURAView({ onBack }) {
   );
 }
 
-function GalleryView({ onSelect }) {
+function GalleryView() {
+  const navigate = useNavigate();
   return (
     <div style={{ minHeight: "100vh", background: COLORS.dark, color: COLORS.text, fontFamily: "'DM Sans', system-ui, sans-serif" }}>
       {/* Header */}
@@ -462,7 +512,7 @@ function GalleryView({ onSelect }) {
           <div style={{ width: 24, height: 24, borderRadius: 6, background: COLORS.wintergreenDim, border: `0.5px solid ${COLORS.wintergreen}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <div style={{ width: 8, height: 8, borderRadius: "50%", background: COLORS.wintergreenLight }} />
           </div>
-          <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 14, color: COLORS.text, letterSpacing: "0.04em" }}>prerogative.ai</span>
+          <NavDropdown currentPage="/models" />
           <span style={{ color: COLORS.darkBorder, fontSize: 14 }}>/</span>
           <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 13, color: COLORS.muted }}>models</span>
         </div>
@@ -491,7 +541,7 @@ function GalleryView({ onSelect }) {
         {/* Model cards */}
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           {models.map(model => (
-            <div key={model.id} onClick={() => onSelect(model.id)} style={{ background: COLORS.darkCard, border: `0.5px solid ${COLORS.darkBorder}`, borderRadius: 12, padding: "28px 32px", cursor: "pointer", transition: "border-color 0.2s", position: "relative", overflow: "hidden" }}
+            <div key={model.id} onClick={() => navigate(`/models/${model.id}`)} style={{ background: COLORS.darkCard, border: `0.5px solid ${COLORS.darkBorder}`, borderRadius: 12, padding: "28px 32px", cursor: "pointer", transition: "border-color 0.2s", position: "relative", overflow: "hidden" }}
               onMouseEnter={e => e.currentTarget.style.borderColor = COLORS.wintergreen}
               onMouseLeave={e => e.currentTarget.style.borderColor = COLORS.darkBorder}>
 
@@ -543,22 +593,11 @@ function GalleryView({ onSelect }) {
 }
 
 export default function App() {
-  const [view, setView] = useState("gallery");
-  const [selectedModel, setSelectedModel] = useState(null);
-
-  const handleSelect = (id) => {
-    setSelectedModel(id);
-    setView("model");
-  };
-
-  const handleBack = () => {
-    setView("gallery");
-    setSelectedModel(null);
-  };
-
-  if (view === "model" && selectedModel === "aura") {
-    return <AURAView onBack={handleBack} />;
-  }
-
-  return <GalleryView onSelect={handleSelect} />;
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/models" element={<GalleryView />} />
+      <Route path="/models/aura" element={<AURAView />} />
+    </Routes>
+  );
 }
