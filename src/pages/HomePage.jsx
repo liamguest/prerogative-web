@@ -167,7 +167,7 @@ export default function HomePage() {
         </div>
 
         {/* Models preview */}
-        <div style={{ marginBottom: 64 }}>
+        <div style={{ marginBottom: 80 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
             <div style={{ height: 1, width: 32, background: COLORS.wintergreen }} />
             <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color: COLORS.muted, letterSpacing: "0.14em", textTransform: "uppercase" }}>What we build</span>
@@ -204,6 +204,39 @@ export default function HomePage() {
               </div>
               <Tag>Coming soon</Tag>
             </div>
+          </div>
+        </div>
+
+        {/* Contact */}
+        <div style={{ marginBottom: 64 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 28 }}>
+            <div style={{ height: 1, width: 32, background: COLORS.wintergreen }} />
+            <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color: COLORS.muted, letterSpacing: "0.14em", textTransform: "uppercase" }}>Contact</span>
+          </div>
+          <h2 style={{ fontSize: 24, fontWeight: 700, color: COLORS.text, margin: "0 0 10px", letterSpacing: "-0.02em" }}>Get in Touch</h2>
+          <p style={{ color: COLORS.mutedLight, fontSize: 14, margin: "0 0 28px", lineHeight: 1.7 }}>
+            Interested in early access to AURA, a consulting engagement, or just want to connect?
+          </p>
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            {[
+              { icon: "✉", label: "liamguest71@gmail.com", href: "mailto:liamguest71@gmail.com" },
+              { icon: "in", label: "linkedin.com/in/liam-guest-598a6b238", href: "https://linkedin.com/in/liam-guest-598a6b238" },
+              { icon: "gh", label: "github.com/liamguest", href: "https://github.com/liamguest" },
+            ].map(({ icon, label, href }) => (
+              <a
+                key={href}
+                href={href}
+                target={href.startsWith("mailto") ? undefined : "_blank"}
+                rel="noreferrer"
+                style={{ display: "flex", alignItems: "center", gap: 14, textDecoration: "none", color: COLORS.mutedLight, padding: "12px 16px", borderRadius: 8, border: `0.5px solid ${COLORS.darkBorder}`, background: COLORS.darkCard, transition: "border-color 0.15s" }}
+                onMouseEnter={e => e.currentTarget.style.borderColor = COLORS.wintergreen}
+                onMouseLeave={e => e.currentTarget.style.borderColor = COLORS.darkBorder}
+              >
+                <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 11, color: COLORS.wintergreenLight, width: 22, textAlign: "center", letterSpacing: "0.04em" }}>{icon}</span>
+                <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 13, letterSpacing: "0.02em" }}>{label}</span>
+                <span style={{ marginLeft: "auto", color: COLORS.muted, fontSize: 12 }}>↗</span>
+              </a>
+            ))}
           </div>
         </div>
 
